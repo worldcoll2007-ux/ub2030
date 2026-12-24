@@ -3,7 +3,7 @@
   "main": "worker.js",
   "compatibility_date": "2026-06-01",
   "workers_dev": true,
-  "build": { "command": "rm -rf public && mkdir -p public && cp index.html g*.bin public/" },
+  "build": { "command": "rm -rf public && mkdir -p public && cp index.html g*.bin s*.webp public/" },
   "assets": { "directory": "./public", "binding": "ASSETS" },
   "durable_objects": { "bindings": [ { "name": "CITY", "class_name": "City" } ] },
   "migrations": [ { "tag": "v1", "new_sqlite_classes": [ "City" ] } ]
