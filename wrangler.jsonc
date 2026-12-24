@@ -1,0 +1,10 @@
+{
+  "name": "ub2030",
+  "main": "worker.js",
+  "compatibility_date": "2026-06-01",
+  "workers_dev": true,
+  "build": { "command": "mkdir -p public && cp index.html public/index.html" },
+  "assets": { "directory": "./public", "binding": "ASSETS" },
+  "durable_objects": { "bindings": [ { "name": "CITY", "class_name": "City" } ] },
+  "migrations": [ { "tag": "v1", "new_sqlite_classes": [ "City" ] } ]
+}
