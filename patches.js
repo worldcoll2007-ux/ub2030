@@ -1,7 +1,7 @@
 // Үндсэн кодонд хийх өөрчлөлтүүд. Эхний нь хайх текст, хоёр дахь нь оронд нь тавих текст.
 // UPX нь src/ доторх хэсгүүдийн дундын сав (Уянгад UP гэж нэрлэдэг).
-module.exports=P=>{
-P('(()=>{var Gb=','(()=>{var UPX={};var Gb=');
+module.exports=(P,PN)=>{
+P('(()=>{var Gb=','(()=>{var UPX={sil:{"m4": "M1 15l11-2v-1c0-1 1-2 2-2h6l1-2h8V6c0-1 1-2 2-2h6c1 0 2 1 2 2v2h9l1-3h3v3h11v3H52l-1 3H35l2 11-6 2-4-11h-3l-2 8h-5l1-9c-2 0-3 0-4 1L5 23c-2 1-4 0-4-2zM25 17c0 2-1 3-3 3v-3z", "smg": "M4 9l1 15H2L1 9zM5 10h9l1-2h26l1-3h3v3h2v2h11v3H47l-1 4H36l3 13-6 1-4-14h-4l-2 8h-6l2-8h-4l-1-3H5zM26 17c0 2-1 3-3 3v-3z", "lmg": "M1 13l12 0 1-2h9l1-3h12l1-2h4v2h22v3H49l12 15-2 1-13-15h-6v3h-4v11H23V15h-1l-3 9h-5l2-8-13 6c-1 0-2-1-2-2z"}};var Gb=');
 /* ---------- машинд суух, буух ---------- */
 P('function Qc(i){','function Qc(i){if(UPX.wantEnter(i))return;');
 P('function _a(i){','function _a(i){let q=L.car;_a0(i);q&&!L.car&&UPX.left(q,i)}function _a0(i){');
@@ -107,4 +107,66 @@ P("outgoingLight=mix(outgoingLight,sk,fr*(.15+.42*uWet)*(asph+pav*.4)","outgoing
 /* хүний сүүдэр хөдөлгөөнөөсөө хоцрохгүй */
 P("vec3 c=min(texture(tC,min((v+d*uE)*uS,uM)).rgb,vec3(40.));float l=max(c.r,max(c.g,c.b));","vec3 c=texture(tC,min((v+d*uE)*uS,uM)).rgb;if(!(c.r+c.g+c.b>=0.))return vec3(0.);c=min(c,vec3(40.));float l=max(c.r,max(c.g,c.b));");
 P("%(L.tr&&!L.ug?5:ie.lv>1?3:2)||(ct.shadowMap.needsUpdate=!0)","%(L.tr&&!L.ug?5:ie.lv>1?2:1)||(ct.shadowMap.needsUpdate=!0)");
+/* ---------- хүн: гүйлт, алхалт, гар, буу барих ---------- */
+P("r=.4*s+.42*n,o=i.ph||0","r=.44*s,o=i.ph||0");
+P("Math.max(0,Math.cos(o))*(.66*s+.85*n)","Math.max(0,Math.cos(o))*.70*s");
+P("Math.max(0,-Math.cos(o))*(.66*s+.85*n)","Math.max(0,-Math.cos(o))*.70*s");
+P("M=i.cr||0;c+=M*1.1,l+=M*.72,g+=M*1.8,h+=M*1.55;","M=i.cr||0,rg=n>0&&!i.sit&&!i.crawl?UPX.gait(o,a):null;if(rg){c=uA(c,rg.h,n);l=uA(l,rg.f,n);g=uA(g,rg.u,n);h=uA(h,rg.d,n)}c+=M*1.1,l+=M*.72,g+=M*1.8,h+=M*1.55;");
+P("B=Math.max(v(c,g),v(l,h));i.sit&&","B=Math.max(v(c,g),v(l,h));rg&&(B=uA(B,rg.v,n*(1-M)));t>.02||M>.02?B=Math.max(B,UPX.sole(c,g,rg?rg.pl*n:0),UPX.sole(l,h,rg?rg.pr*n:0)):0;i.sit&&");
+P("N=.42*s+.6*n,E=[-Math.sin(o)*N+P+.04,0,.1+.02*f],J=[Math.sin(o)*N+P+.04,0,-.1-.02*f],$=-.2-n*1.15-Math.max(0,Math.sin(o))*.18*s,G=-.2-n*1.15-Math.max(0,-Math.sin(o))*.18*s,","N=.40*s+.26*n,E=[Math.sin(o)*N+P+.04+n*.14,-.22*n,.1+.02*f+.04*n],J=[-Math.sin(o)*N+P+.04+n*.14,.22*n,-.1-.02*f-.04*n],$=-.2-n*1.04-Math.max(0,-Math.sin(o))*(.18*s+.08*n),G=-.2-n*1.04-Math.max(0,Math.sin(o))*(.18*s+.08*n),");
+P("oA((c-g)*.92),0,0),hn(A.ftR,A.shR,0,-J6,-.012,oA((l-h)*.92),0,0)","oA((c-g)*.92+(rg?rg.pl*n:0)),0,0),hn(A.ftR,A.shR,0,-J6,-.012,oA((l-h)*.92+(rg?rg.pr*n:0)),0,0)");
+PN(7,"?2.35:3.1","?2.62:3.1");
+P("Math.floor(L.ph/Math.PI)","Math.floor(L.ph/Math.PI+.25)");
+P("pA(m/2.6,.3,1),10,i)","(m<2.2?pA(m/2.2,.3,1):Math.min(1.4,1+(m-2.2)*.42)),10,i)");
+P("i.hp&&sT(A,i,e,!!i.gd),i.sw&&","i.fo&&(U===\"low\"||U===\"aim\")&&!i.reload&&!T&&!C&&UPX.hold(A,i,e),i.hp&&sT(A,i,e,!!i.gd),i.sw&&");
+P("let t=Xv(A);A.scale=e,","let t=Xv(A);UPX.pose(this,A,t);A.scale=e,");
+P("throw:e.thr,tw:0,sq:L.sqv","throw:e.thr,tw:0,...UPX.body(i),sq:L.sqv");
+P("throw:y.thr,tw:0,sq:u.sqq","throw:y.thr,tw:d&&UPX.fore[f]?-.42:0,look:d&&UPX.fore[f]?.4:0,fo:UPX.fore[f],sq:u.sqq");
+P("one:a.c.w===\"pistol\",","one:a.c.w===\"pistol\",fo:UPX.fore[a.c.w],tw:g&&UPX.fore[a.c.w]?-.42:0,");
+P("one:n.c&&n.c.w===\"pistol\",","one:n.c&&n.c.w===\"pistol\",fo:n.c&&UPX.fore[n.c.w],tw:o&&UPX.fore[n.c.w]?-.42:0,");
+P("one:s,talk:","one:s,fo:UPX.fore[A.c.w],tw:A.aim&&!e&&UPX.fore[A.c.w]?-.42:0,talk:");
+/* ---------- буу: нарийвчилсан загвар, 3 шинэ буу ---------- */
+P("function wB(i){let A=new mA;","function wB(i){let G5=UPX.gun(i);if(G5)return G5;let A=new mA;");
+P("fist:{n:\"Гар\",i:\"fist\",melee:1,dmg:21,r:1.75,rate:.42,st:4}","fist:{n:\"Гар\",i:\"fist\",melee:1,dmg:21,r:1.75,rate:.42,st:4},m4:{n:\"Карбин\",i:\"gun\",dmg:32,rate:.085,mag:30,am:\"a762\",auto:1,sp:.011,rec:.0105,r:260,rl:1.8,nz:105,len:.66},smg:{n:\"Автомат гар буу\",i:\"gun\",dmg:23,rate:.068,mag:32,am:\"a9\",auto:1,sp:.02,rec:.008,r:95,rl:1.6,nz:75,len:.42},lmg:{n:\"Пулемёт\",i:\"gun\",dmg:33,rate:.09,mag:75,am:\"a762\",auto:1,sp:.022,rec:.013,r:240,rl:3.4,nz:120,len:.78}");
+P("Ti=[\"axe\",\"bat\",\"pistol\",\"shotgun\",\"ak\",\"rifle\",\"molotov\",\"fist\"]","Ti=[\"axe\",\"bat\",\"pistol\",\"shotgun\",\"ak\",\"rifle\",\"molotov\",\"fist\",\"m4\",\"smg\",\"lmg\"]");
+P("DI=[[\"bat\",15e3],[\"axe\",25e3],[\"shotgun\",38e4],[\"ak\",9e5],[\"rifle\",12e5]]","DI=[[\"bat\",15e3],[\"axe\",25e3],[\"shotgun\",38e4],[\"smg\",65e4],[\"ak\",9e5],[\"m4\",11e5],[\"rifle\",12e5],[\"lmg\",19e5]]");
+P("[\"pistol\",\"ak\",\"shotgun\",\"rifle\"].find(","[\"pistol\",\"smg\",\"ak\",\"m4\",\"lmg\",\"shotgun\",\"rifle\"].find(");
+P("lu=[\"fist\",\"pistol\",\"ak\",\"rifle\",\"shotgun\",\"molotov\",\"bat\",\"axe\"]","lu=[\"fist\",\"pistol\",\"smg\",\"ak\",\"m4\",\"lmg\",\"rifle\",\"shotgun\",\"molotov\",\"bat\",\"axe\"]");
+P("fist:\"Гар\",pistol:\"Гар буу\"","fist:\"Гар\",m4:\"Карбин\",smg:\"Автомат гар буу\",lmg:\"Пулемёт\",pistol:\"Гар буу\"");
+P("IT={fist:\"","IT={...UPX.sil,fist:\"");
+P("g=8,h=.028","g=lu.length,h=.028");
+P("y=-Math.PI/2+f*Math.PI/4,d=y-Math.PI/8+h,D=y+Math.PI/8-h,m=y-Math.PI/8+h*1.9,x=y+Math.PI/8-h*1.9","y=-Math.PI/2+f*2*Math.PI/g,d=y-Math.PI/g+h,D=y+Math.PI/g-h,m=y-Math.PI/g+h*1.9,x=y+Math.PI/g-h*1.9");
+P("y*Math.PI/4","y*2*Math.PI/g");
+P("(Math.round((Math.atan2(e,A)+Math.PI/2)/(Math.PI/4))%8+8)%8","(Math.round((Math.atan2(e,A)+Math.PI/2)/(2*Math.PI/lu.length))%lu.length+lu.length)%lu.length");
+/* ---------- бодит дүр дээрх цэргийн хувцас: камо, бээлий, гутал, малгайн доорх үс (uKt: x камо, y бээлий, z үс тайрах өндөр, w гутал) ---------- */
+P("this.uMk={value:new S.Vector2(t.m?1:0,L1[e].ey)}","this.uMk={value:new S.Vector2(t.m?1:0,L1[e].ey)},this.uKt={value:new S.Vector4}");
+P("hc:this.hc,uMk:this.uMk}","hc:this.hc,uMk:this.uMk,uKt:this.uKt}");
+P("r.uMk=A.uMk):r.uB=A.uB,","r.uMk=A.uMk,r.uKt=A.uKt):r.uB=A.uB,");
+P("uniform vec3 uTi;varying vec3 vBp;mat3x4 bn(","uniform vec3 uTi;uniform vec4 uKt;varying vec3 vBp;varying vec2 vHd;mat3x4 bn(");
+P("${e?\"vBp=position;\":\"\"}vTi=","${e?\"vBp=position;{vec4 kb=step(6.5,bI)*step(bI,vec4(8.5))+step(14.5,bI);vHd=vec2(dot(kb,bW),dot(step(14.5,bI)*mod(bI-15.,3.),bW));}\":\"\"}vTi=");
+P("Bv=\"vec4 bp=vec4(position,1.);vec3 transformed=","Bv=\"vec4 bp=vec4(position,1.);\\n#ifdef HERO\\nif(uKt.w>.5&&xA.x<3.5&&position.y<.36){vec2 ka=vec2(position.x>0.?.1:-.1,-.012),kr=position.xz-ka;kr*=mix(1.,min(1.,(xA.x<2.5?.034:.041)/max(length(kr),.001)),smoothstep(.345,.275,position.y));bp.xz=ka+kr;}\\n#endif\\nvec3 transformed=");
+P("uniform vec2 uMk;varying vec3 vBp;\"","uniform vec2 uMk;uniform vec4 uKt;varying vec3 vBp;varying vec2 vHd;float kH(vec3 p){p=fract(p*.3183099+vec3(.11,.17,.13));p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}float kN(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(kH(i),kH(i+vec3(1.,0.,0.)),f.x),mix(kH(i+vec3(0.,1.,0.)),kH(i+vec3(1.,1.,0.)),f.x),f.y),mix(mix(kH(i+vec3(0.,0.,1.)),kH(i+vec3(1.,0.,1.)),f.x),mix(kH(i+vec3(0.,1.,1.)),kH(i+vec3(1.,1.,1.)),f.x),f.y),f.z);}\"");
+P('HG=`diffuseColor.rgb*=mix(vec3(1.),vTi,step(.5,vX.z));','HG=`\n#ifdef HERO\n if(uKt.x>.5&&vX.x>2.5&&vX.x<3.5){float kL=clamp(dot(diffuseColor.rgb,vec3(.3,.59,.11))/max(dot(textureLod(map,vMapUv,6.).rgb,vec3(.3,.59,.11)),.012),.40,1.55);vec3 kc;\n  if(vX.z>.5){vec3 q=vBp*vec3(10.,7.6,10.)+3.;float n1=kN(q)+.5*kN(q*2.3+7.),n2=kN(q*1.12+19.)+.5*kN(q*2.7+31.),n3=kN(q*1.35+47.)+.5*kN(q*3.1+3.);\n   kc=mix(vec3(.205,.185,.088),vec3(.075,.112,.036),smoothstep(.62,.66,n1));kc=mix(kc,vec3(.088,.050,.022),smoothstep(.86,.90,n2));kc=mix(kc,vec3(.014,.018,.011),smoothstep(.98,1.02,n3));}\n  else kc=vBp.y>1.0?vec3(.030,.036,.020):vec3(.182,.150,.082)*(.9+.2*kN(vBp*7.));\n  diffuseColor.rgb=kc*mix(1.,kL,.8);}else\n#endif\n diffuseColor.rgb*=mix(vec3(1.),vTi,step(.5,vX.z));');
+P("if(uMk.x>.5){if(isH>.5)discard;","if(uKt.z>.5&&(isH>.5&&vBp.y>uKt.z||pt<.5&&vBp.y>uKt.z+.004))discard;if(uKt.y>.5){float gk=smoothstep(.40,.60,vHd.x)*(1.-smoothstep(.48,.60,vHd.y));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.0135,.0140,.0150)*(.75+.5*kN(vBp*260.)),gk);isS*=1.-gk;}if(uKt.w>.5&&pt>3.5&&pt<4.5)diffuseColor.rgb=vec3(.0125,.0120,.0115)*(.6+.9*kN(vBp*60.));if(uMk.x>.5){if(isH>.5)discard;");
+/* сүүдэрт байгаа нүүр хар болохгүй */
+P("outgoingLight+=sky*ao*(pow(1.-nv,4.)*mix(.13,.22,isS)+isS*.018);","outgoingLight+=sky*ao*(pow(1.-nv,4.)*mix(.13,.22,isS)+isS*.018)+diffuseColor.rgb*mix(skH,skT,.35+.3*wn.y)*ao*mix(.16,.34,isS);");
+P("function gv(i){let A=new mA,","function gv(i){let G5=UPX.kv(i);if(G5)return G5;let A=new mA,");
+P("w.rig.h&&w.rig.h.color(t,n,fA.mk);return}","w.rig.h&&(w.rig.h.color(t,n,fA.mk),UPX.wear(w.rig,UPX.kit0()));return}");
+P("s.free(),pe.mine=","s.free(),UPX.wear(w.rig,UPX.kit0()),pe.mine=");
+P("e.uni=A,e.rig.h&&e.rig.h.color(A.c,\"\",0)","e.uni=A,e.rig.h&&(e.rig.h.color(A.c,\"\",0),UPX.wear(e.rig,0))");
+P("L:y,J:n.J}","L:UPX.loose(t,y,d,b),J:n.J}");
+P("w.vmA=new S.Mesh(BB(),n),w.vm.add(w.vmA)","UPX.fpv(n)");
+P("e.melee||e.thr?(a.position.set(","A===\"fist\"?(a.position.set(0,-Math.sin(bA((L.sw||0)/.46)*Math.PI)*.34-.2+Math.abs(Math.sin(L.ph))*.011*c,-.36),a.rotation.set(0,0,0)):e.melee||e.thr?(a.position.set(");
+/* сэлгэх үед буу дэлгэцээс алга болохгүй, хажуу тийш хазайна */
+P("*.011*c-g*.16-L.sh*0","*.011*c-g*.035");
+P("a.rotation.set(L.sh*(e.pel||e.zoom?.11:.05)-g*.55,0,g*.4)","a.rotation.set(L.sh*(e.pel||e.zoom?.11:.05)+g*.30,g*.20,-g*.40)");
+/* дүрийн цэс: цэргийн хэрэгсэл; найзууд ч харна */
+P("</div><h4>Хувцасны өнгө</h4>","</div>${UPX.kitRow?UPX.kitRow(i):\"\"}<h4>Хувцасны өнгө</h4>");
+P("A===\"hh\"&&(t.cfg.hh=+e,this.h.keep(),t.dress(),this.draw())","A===\"hh\"?(t.cfg.hh=+e,this.h.keep(),t.dress(),this.draw()):A===\"kit\"&&(t.cfg.kit=+e,this.h.keep(),t.dress(),this.draw())");
+P("A===\"cc\"?(t.cfg.cc=+e,","A===\"cc\"?(t.cfg.cc=+e,t.cfg.kit=UPX.kit0()&~1,");
+P("A.cfg.mk?1:0]","(A.cfg.mk?1:0)|(A.uni?0:UPX.kit0())<<1]");
+P("XA(e.l[3],0,1)|0","XA(e.l[3],0,255)|0");
+P("m:y[3]}","m:y[3]&1}");
+P("u.gm={};","UPX.wear(u.rig,y?y[3]>>1:0),u.gm={};");
+P("n===\"ch\"?fA.ch=s:fA[n]=+s","n===\"ch\"?fA.ch=s:fA[n]=+s,n===\"cc\"&&(fA.kit=UPX.kit0()&~1)");
 };

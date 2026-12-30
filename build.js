@@ -8,15 +8,17 @@ const {port}=require('./tools/port.js'),names=JSON.parse(fs.readFileSync('tools/
 let js=fs.readFileSync('base/code.js','utf8'),bad=0;
 /* the text must be found exactly once */
 const P=(a,b,n)=>{const c=js.split(a).length-1;if(c!==1){bad=1;console.log('MATCH',c,(n||a).slice(0,110))}else js=js.split(a).join(b)};
-require('./patches.js')(P);
+/* …or exactly n times */
+const PN=(n,a,b)=>{const c=js.split(a).length-1;if(c!==n){bad=1;console.log('MATCH',c,'of',n,a.slice(0,110))}else js=js.split(a).join(b)};
+require('./patches.js')(P,PN);
 
 /* ---------- modules ---------- */
 const live=new Set(['dn','Wt','ir','i0','Wc','cy']);                      // get their value later, or are changed by a module
-const files=['vehicles','perf','world-ui','gear','cars4','kits','hud','cross','share'].map(f=>f+'.js');
+const files=['vehicles','perf','world-ui','gait','guns','gear','people','cars4','kits','hud','cross','share'].map(f=>f+'.js');
 let mods='',need=new Set;for(const f of['ub-first.js',...files,'ub-last.js']){const r=port(fs.readFileSync('src/'+f,'utf8'),names,live,f);if(r.miss)bad=1;r.need.forEach(n=>need.add(n));mods+=r.code+'\n'}
 const css=fs.readFileSync('src/hud.css','utf8')+fs.readFileSync('src/ub.css','utf8');
 const alias='const '+[...need].map(n=>`${n}$=${names[n]}`).join(',')+';\n';
-P('IP().catch(i=>{',`{${alias}UPX.ub={Zc,cg,xu,vs,ce,L1,nf,S6,Qo,vr,sr,iu,ru,ec,Lv,jl};{const st=document.createElement("style");st.textContent=${JSON.stringify(css)};document.head.append(st)}\n${mods}}${DBG?'w.UP=UPX;':''}IP().catch(i=>{`);
+P('IP().catch(i=>{',`{${alias}UPX.ub={Zc,cg,xu,vs,ce,L1,nf,S6,Qo,vr,sr,iu,ru,ec,Lv,jl,Xv,gv,V6};{const st=document.createElement("style");st.textContent=${JSON.stringify(css)};document.head.append(st)}\n${mods}}${DBG?'w.UP=UPX;':''}IP().catch(i=>{`);
 if(bad)process.exit(1);
 
 /* ---------- pack ---------- */
