@@ -1,0 +1,50 @@
+/* ===== Crosshair: shape, colour, size, thickness, gap, dot. Chosen in the menu, drawn as one small SVG in the middle of the screen. ===== */
+{
+ const D={s:"plus",c:"#ffffff",l:9,w:2,g:4,d:0,o:1,a:90,m:0,z:1};
+ const SH=[["plus","Загалмай"],["t","Дээд зураасгүй"],["x","Ташуу загалмай"],["ring","Тойрог"],["scope","Тойрог, зураас"],["box","Булан"],["vee","Сум"],["dot","Зөвхөн цэг"]];
+ const CO=["#ffffff","#00ff44","#00e5ff","#ffe600","#ff8a00","#ff2d2d","#ff3df2","#8b5cff","#111111"];
+ const PR=[{...D},{s:"plus",c:"#00ff44",l:6,w:2,g:3,d:0,o:1,a:100,m:0,z:1},{s:"dot",c:"#ff2d2d",l:9,w:2,g:4,d:5,o:1,a:100,m:0,z:1},{s:"ring",c:"#00e5ff",l:10,w:2,g:4,d:2,o:1,a:100,m:0,z:0},{s:"t",c:"#ffe600",l:8,w:3,g:5,d:3,o:1,a:100,m:1,z:1},{s:"vee",c:"#ff8a00",l:12,w:3,g:1,d:0,o:1,a:100,m:0,z:0},{s:"scope",c:"#00ff44",l:12,w:2,g:5,d:2,o:1,a:100,m:1,z:0},{s:"box",c:"#ffffff",l:12,w:2,g:5,d:3,o:1,a:100,m:1,z:0}];
+ const cfg=()=>{const u=zt.xh&&typeof zt.xh==="object"?zt.xh:{},n=(k,a,b)=>te(u[k]===void 0?D[k]:u[k],a,b);return{s:SH.some(e=>e[0]===u.s)?u.s:D.s,c:/^#[0-9a-f]{6}$/i.test(u.c||"")?u.c:D.c,l:n("l",2,40),w:n("w",1,8),g:n("g",0,30),d:n("d",0,12),o:n("o",0,3),a:n("a",20,100),m:n("m",0,1)|0,z:n("z",0,1)|0}};
+ const f1=v=>+v.toFixed(2);
+ /* the strokes as one path; e = how far the arms are pushed apart */
+ const path=(c,e=0)=>{const g=c.g+e,w=Math.min(c.w,c.l)/2,a=f1(g+w),b=f1(g+c.l-w);
+  if(c.s==="plus"||c.s==="t")return(c.s==="t"?"":`M0-${a}V-${b}`)+`M${a} 0H${b}M0 ${a}V${b}M-${a} 0H-${b}`;
+  if(c.s==="x"){const p=f1(a*.7071),q=f1(b*.7071);return`M${p} ${p}L${q} ${q}M-${p} ${p}L-${q} ${q}M${p}-${p}L${q}-${q}M-${p}-${p}L-${q}-${q}`}
+  const ring=r=>`M${r} 0A${r} ${r} 0 1 1-${r} 0A${r} ${r} 0 1 1 ${r} 0`;
+  if(c.s==="ring")return ring(f1(Math.max(2,g+c.l*.6)));
+  if(c.s==="scope"){const r=f1(Math.max(3,g+c.l*.45)),q=f1(r+c.l*.55);return ring(r)+`M${r} 0H${q}M-${r} 0H-${q}M0 ${r}V${q}M0-${r}V-${q}`}
+  if(c.s==="box"){const r=f1(g+c.l*.6),q=f1(Math.max(0,r-c.l*.55));return[[1,1],[1,-1],[-1,1],[-1,-1]].map(([i,j])=>`M${i*q} ${j*r}L${i*r} ${j*r}L${i*r} ${j*q}`).join("")}
+  if(c.s==="vee"){const q=f1(c.l*.72),y=f1(g*.5+c.w*.5);return`M-${q} ${f1(y+q)}L0 ${y}L${q} ${f1(y+q)}`}
+  return""};
+ const svg=(c,n,k=1)=>{const h=n/2/k,p=path(c),d=c.d||(c.s==="dot"?4:0),r=/^#(f[0-9a-f]|e[0-9a-f])[0-4][0-9a-f][0-4]/i.test(c.c);
+  return`<svg viewBox="${-h} ${-h} ${h*2} ${h*2}" width="${n}" height="${n}" class="xg${c.z?"":" same"}" style="--xc:${c.c};--xh:${r?"#ffffff":"#ff2a1c"};opacity:${c.a/100}" fill="none" stroke-linecap="square" stroke-linejoin="miter"><g class="p">${c.o?`<path class="k" stroke-width="${c.w+c.o*2}" d="${p}"/>`:""}<path class="c" stroke-width="${c.w}" d="${p}"/></g><g class="q${d?"":" no"}">${c.o?`<circle class="kf" r="${f1((d||5)/2+c.o)}"/>`:""}<circle class="cf" r="${f1((d||5)/2)}"/></g></svg>`};
+ let C5=cfg(),el=null,ps5=null,e0=0,kick=0,cl=0;
+ const draw=()=>{C5=cfg();el=mt("x");el.innerHTML=svg(C5,160);ps5=[...el.querySelectorAll("path")];e0=0};
+ const st=document.createElement("style");st.textContent=`#x,#x.dot{width:160px;height:160px;margin:-80px;opacity:1;background:none;border-radius:0;box-shadow:none;pointer-events:none}#x:before,#x:after,#x.dot:before,#x.dot:after{display:none!important}#x.dot.h{background:none}#x svg{display:block;overflow:visible}
+.xg .k{stroke:#000;stroke-opacity:.72}.xg .c{stroke:var(--xc)}.xg .kf{fill:#000;fill-opacity:.72}.xg .cf{fill:var(--xc)}#x.h .c{stroke:var(--xh)}#x.h .cf{fill:var(--xh)}.xg .no{display:none}#x.dot svg:not(.same) .p{display:none}#x.dot svg:not(.same) .no{display:block}
+#xed{position:fixed;z-index:8;right:calc(8px + var(--sr));top:calc(8px + var(--st));bottom:calc(8px + var(--sb));width:min(470px,calc(50vw - 62px));overflow:auto;overscroll-behavior:contain;touch-action:pan-y;padding:10px 14px 12px;border-radius:16px;background:rgba(12,15,21,.90);border:1px solid rgba(255,255,255,.14)}#xed[hidden],#xel[hidden]{display:none!important}
+#xed h3{margin:10px 0 7px;font-size:14px;color:var(--dust);font-weight:600}#xed h3:first-child{margin-top:0}#xed .gr{display:grid;grid-template-columns:repeat(8,1fr);gap:5px}#xed .gr button{aspect-ratio:1;border-radius:11px;background:linear-gradient(135deg,#5d6b58,#2c3340);border:2px solid transparent;display:grid;place-items:center;padding:0;overflow:hidden}#xed .gr button.on{border-color:var(--ochre)}
+#xed .co{display:flex;flex-wrap:wrap;gap:6px}#xed .co button,#xed .co label{width:31px;height:31px;border-radius:50%;border:3px solid rgba(255,255,255,.22);padding:0;position:relative;overflow:hidden}#xed .co .on{border-color:var(--ochre);box-shadow:0 0 0 2px var(--ochre)}#xed .co label{background:conic-gradient(red,#ff0,#0f0,#0ff,#00f,#f0f,red)}#xed .co input{position:absolute;inset:-8px;width:60px;height:60px;opacity:0;cursor:pointer}
+#xed .sl{display:grid;grid-template-columns:104px 1fr 34px;align-items:center;gap:10px;min-height:40px;font-size:14.5px}#xed .sl input{width:100%;height:30px}#xed .sl b{text-align:right;font-variant-numeric:tabular-nums}#xed .tg{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:46px;font-size:14.5px}#xed .tg small{display:block;color:var(--dust);font-size:12px}#xed .seg{flex-shrink:0}#xed .seg button{padding:8px 11px;font-size:13.5px;white-space:nowrap}
+#xel{position:fixed;z-index:8;left:calc(10px + var(--sl));top:calc(10px + var(--st));display:flex;flex-direction:column;gap:9px;width:min(190px,calc(50vw - 100px))}#xel .pv{height:128px;border-radius:14px;display:grid;place-items:center;overflow:hidden;background:linear-gradient(90deg,#c9dcec 50%,#1c222b 50%);border:1px solid rgba(255,255,255,.22)}#xel button{padding:11px 14px;border-radius:11px;font-weight:700;font-size:15px;background:rgba(12,15,21,.88);border:1px solid rgba(255,255,255,.18)}#xel .go{background:var(--ochre);border:0}
+body.xed #hud>*:not(#x){visibility:hidden}body.xed #x{display:block!important}body.xed #lock{display:none}
+@media (orientation:portrait){#xed{left:8px;right:8px;width:auto;top:auto;height:42vh}#xel{width:150px}}`;document.head.append(st);
+ const ed=document.createElement("div");ed.id="xed";ed.hidden=!0;const lf=document.createElement("div");lf.id="xel";lf.hidden=!0;lf.innerHTML='<div class="pv"></div><button class="go" data-a="ok">Болсон</button><button data-a="r">Анхны байдал</button>';document.body.append(ed,lf);
+ const SL=[["l","Хэмжээ",2,40,1],["w","Зузаан",1,8,.5],["g","Дундах зай",0,30,1],["d","Голын цэг",0,12,.5],["o","Хар хүрээ",0,3,.5],["a","Тод байдал",20,100,5]];
+ const put=o=>{zt.xh={...cfg(),...o};draw();sync()};
+ const sync=()=>{const c=C5;lf.firstChild.innerHTML=svg(c,188,2.6);for(const b of ed.querySelectorAll("[data-s]")){b.classList.toggle("on",b.dataset.s===c.s);b.innerHTML=svg({...c,s:b.dataset.s,l:9,w:2,g:3,a:100,o:1,d:b.dataset.s==="dot"?5:0},40)}
+  let own=1;for(const b of ed.querySelectorAll("[data-c]")){const on=b.dataset.c===c.c.toLowerCase();on&&(own=0);b.classList.toggle("on",on)}ed.querySelector(".co label").classList.toggle("on",!!own);ed.querySelector(".co input").value=c.c;
+  for(const[k]of SL){const i=ed.querySelector(`[data-k="${k}"]`);i.value=c[k];i.parentNode.lastChild.textContent=k==="d"&&!c.d?"–":k==="a"?c.a+"%":c[k]}
+  for(const k of["m","z"])for(const b of ed.querySelectorAll(`[data-t="${k}"] button`))b.classList.toggle("on",+b.dataset.v===c[k])};
+ const build=()=>{ed.innerHTML=`<h3>Бэлэн загвар</h3><div class="gr">${PR.map((p,i)=>`<button data-p="${i}" aria-label="Загвар ${i+1}">${svg(p,42)}</button>`).join("")}</div><h3>Хэлбэр</h3><div class="gr">${SH.map(([k,n])=>`<button data-s="${k}" aria-label="${n}"></button>`).join("")}</div><h3>Өнгө</h3><div class="co">${CO.map(c=>`<button data-c="${c}" style="background:${c}" aria-label="${c}"></button>`).join("")}<label aria-label="Өөр өнгө"><input type="color"></label></div><h3>Хэмжээс</h3>${SL.map(([k,n,a,b,s])=>`<div class="sl"><span>${n}</span><input type="range" data-k="${k}" min="${a}" max="${b}" step="${s}"><b></b></div>`).join("")}<div class="tg"><span>Хөдөлгөөнт<small>гүйх, буудахад сум хэр тархахыг харуулж тэлнэ</small></span><span class="seg" data-t="m"><button data-v="0">Үгүй</button><button data-v="1">Тийм</button></span></div><div class="tg"><span>Онилох, бөхийх үед</span><span class="seg" data-t="z"><button data-v="1">Цэг болно</button><button data-v="0">Хэвээр</button></span></div>`;
+  ed.onclick=e=>{const b=e.target.closest("button");if(!b)return;Et.ui();const t=b.dataset;if(t.p)put(PR[+t.p]);else if(t.s)put({s:t.s});else if(t.c)put({c:t.c});else if(t.v)put({[b.parentNode.dataset.t]:+t.v})};
+  ed.oninput=e=>{const t=e.target;if(t.type==="color")put({c:t.value});else if(t.dataset.k)put({[t.dataset.k]:+t.value})}};
+ UP.xEdit=()=>{Wc();M.state="pause";mt("x").className="";build();ed.hidden=lf.hidden=!1;ed.scrollTop=0;document.body.classList.add("xed");draw();sync()};
+ const done=()=>{ed.hidden=lf.hidden=!0;document.body.classList.remove("xed");pn.set("cfg",zt);M.state="play"};
+ lf.onclick=e=>{const a=e.target.dataset.a;if(!a)return;Et.ui();a==="ok"?done():put({...D})};
+ addEventListener("keydown",e=>{if(!ed.hidden&&e.code==="Escape"){e.stopImmediatePropagation();e.preventDefault();done()}},!0);
+ const m0=UP.menu;UP.menu=()=>{m0();if(i0==="menu"&&mt("m1")&&!mt("mxh")){mt("pbody").insertAdjacentHTML("afterbegin",'<div class="row"><span>Crosshair <small>хэлбэр, өнгө, хэмжээ, зузаан, цэг</small></span><button class="go2" id="mxh">Янзлах</button></div>');mt("mxh").onclick=()=>UP.xEdit()}};
+ /* the arms open as far as the bullets really spread */
+ const t0=UP.tick;UP.tick=s=>{t0(s);if(!C5.m){if(e0)draw();return}const W=nn[z.cur];if(!W||!W.mag)return;const c=z.clip[z.cur]||0;if(c<cl)kick=Math.min(16,kick+5);cl=c;kick=ce(kick,0,9,s);const a=(W.sp||0)*(Ct.aim&&!z.car?.35:1)*(1+$hy(z.vx,z.vz)*(z.car?.04:.12))*(z.cr>.5?.7:1),e=Math.min(46,a/Math.tan(he.fov*Math.PI/360)*innerHeight/2+kick);if(Math.abs(e-e0)>.4){e0=e;const d=path(C5,e);for(const p of ps5)p.setAttribute("d",d)}};
+ draw();const w0=UP.warm;UP.warm=()=>{draw();w0&&w0()};
+}

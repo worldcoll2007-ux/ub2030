@@ -1,0 +1,1 @@
+{"name":"ub2030-tools","private":true,"description":"only needed to build the game on a computer: npm install in this folder, then node build.js one level up","dependencies":{"acorn":"8.15.0"}}
