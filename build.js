@@ -16,7 +16,7 @@ const files=['vehicles','perf','world-ui','gear','cars4','kits','hud','cross','s
 let mods='',need=new Set;for(const f of['ub-first.js',...files,'ub-last.js']){const r=port(fs.readFileSync('src/'+f,'utf8'),names,live,f);if(r.miss)bad=1;r.need.forEach(n=>need.add(n));mods+=r.code+'\n'}
 const css=fs.readFileSync('src/hud.css','utf8')+fs.readFileSync('src/ub.css','utf8');
 const alias='const '+[...need].map(n=>`${n}$=${names[n]}`).join(',')+';\n';
-P('IP().catch(i=>{',`{${alias}UPX.ub={Zc,cg,xu,vs,ce};{const st=document.createElement("style");st.textContent=${JSON.stringify(css)};document.head.append(st)}\n${mods}}${DBG?'w.UP=UPX;':''}IP().catch(i=>{`);
+P('IP().catch(i=>{',`{${alias}UPX.ub={Zc,cg,xu,vs,ce,L1,nf,S6,Qo,vr,sr,iu,ru,ec,Lv,jl};{const st=document.createElement("style");st.textContent=${JSON.stringify(css)};document.head.append(st)}\n${mods}}${DBG?'w.UP=UPX;':''}IP().catch(i=>{`);
 if(bad)process.exit(1);
 
 /* ---------- pack ---------- */

@@ -4,7 +4,7 @@
  const hq=()=>(zt.q==="high"||zt.q==="ultra")&&(!M.gv||M.gv.lv<2)&&(M.pr||1)>.66;
 
  /* ---------- light scattering, golden grade and wet reflections ---------- */
- UP.post2=(P,r,a,o)=>{const U=P.mF.uniforms;if(!o.depthTexture)return;const S=M.sky,d=S.u.sun.value,e=he.projectionMatrix.elements,n=S.night||0,c=S.cur;
+ UP.post2=(P,r,a,o)=>{const U=P.mF.uniforms;if(!o.depthTexture)return;const S=M.sky,d=S.u.sun.value,e=he.projectionMatrix.elements,n=S.night||0,c=S.cur;if(z.ug||z.cb){U.uSv.value.set(0,0,1,0);U.uIc.value.set(0,0,0,0);U.uHz.value.set(0,0,0,0);U.uGd.value=0;U.uRf.value=0;U.tD.value=o.depthTexture;U.uPj.value.set(1/e[0],1/e[5],he.near,he.far);return}
   U.tD.value=o.depthTexture;U.uPj.value.set(1/e[0],1/e[5],he.near,he.far);
   T1.copy(d).transformDirection(he.matrixWorldInverse);const low=Yt((.62-d.y)/.55)*Yt((d.y+.06)*9),clr=1-Yt(c.c*1.1-.12);
   U.uSv.value.set(T1.x,T1.y,-T1.z,low*clr);const s=gt.sc.value,h=gt.skH.value;
