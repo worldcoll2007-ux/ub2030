@@ -169,4 +169,31 @@ P("XA(e.l[3],0,1)|0","XA(e.l[3],0,255)|0");
 P("m:y[3]}","m:y[3]&1}");
 P("u.gm={};","UPX.wear(u.rig,y?y[3]>>1:0),u.gm={};");
 P("n===\"ch\"?fA.ch=s:fA[n]=+s","n===\"ch\"?fA.ch=s:fA[n]=+s,n===\"cc\"&&(fA.kit=UPX.kit0()&~1)");
+/* ---------- гацалт: цаана нь нуугдсаныг зурахгүй (src/occ.js) ---------- */
+P("(rA.isMesh||rA.isLine||rA.isPoints)&&(!rA.frustumCulled||G.intersectsObject(rA))){","(rA.isMesh||rA.isLine||rA.isPoints)&&(!rA.frustumCulled||G.intersectsObject(rA))&&(!rA.oq||rA.oq(DA))){");
+/* өвсгүй газар (зам, талбай) өвсний нүдийг зурахгүй */
+P("return r[o]=s[0]*255,r[o+1]=s[1]*255,r[o+2]=s[2]*255,r[o+3]=255,1}","return UPX.gc(this,A,e,s[0]>.004,s[2]>.016),r[o]=s[0]*255,r[o+1]=s[1]*255,r[o+2]=s[2]*255,r[o+3]=255,1}");
+P("if(f.m.visible=x<g.R,g.far){","if(f.m.visible=x<g.R&&UPX.gp(this,h,g.name,f.m.position.x,f.m.position.z),g.far){");
+
+/* ---------- сүүдэр: Уянгынх шиг тод, хар (нар хүчтэй, сүүдэр дэх тэнгэрийн гэрэл бага) ---------- */
+P("this.hemi.intensity=uA(1.05,uA(1.02,1.2,D),M)","this.hemi.intensity=uA(1.05,uA(uA(1.02,.60,Et(.12,.5,g)),1.2,D),M)");
+P("4.3*Et(-.05,.18,g)","uA(4.3,4.85,Et(.12,.5,g))*Et(-.05,.18,g)");
+/* утасны хөнгөн түвшинд ч сүүдрийн ирмэг тод үлдэнэ */
+P("n>0&&(w.q.shadow=Math.min(n>1?1024:2048,w.q.shadow))","n>0&&(w.q.shadow=Math.min(n>1?1536:2048,w.q.shadow))");
+P("t=this.R=A<1500?30:A<3500?42:54","t=this.R=A<1600?30:A<3500?42:54");
+/* сүүдрийг энгийн загвараар зурна: зогсож буй машин бүр 8000 биш 1000 гурвалжин */
+P('g["u_"+D]=new A(p,x(.36),n,D==="hyb"?460:300,105*c,300*c,{col:1}),m.dispose()','g["u_"+D]=new A(p,x(.36),n,D==="hyb"?460:300,105*c,300*c,{col:1}),g["w_"+D].m.shadowGeo=g["v_"+D].m.shadowGeo=UPX.hull("p_"+D,g["u_"+D].m.geometry),g["c_"+D]=new A(p,UPX.blobG(D),UPX.blobI,120,0,90*c,{recv:!1}),g["c_"+D].m.renderOrder=2,m.dispose()');
+/* зогсож буй машин бүрийн доор зөөлөн сүүдэр */
+P('for(let p of["w_","v_","u_"]){let f=i.put(p+a,A,e,g,h);','for(let p of["w_","v_","u_","c_"]){let f=i.put(p+a,A,e,g,h);');
+P('for(let s of["w_","v_","u_"]){let r=t.s[s+e.k];','for(let s of["w_","v_","u_","c_"]){let r=t.s[s+e.k];');
+
+/* ---------- гацалт: хурд тохируулагч (src/perf.js) ---------- */
+P("em=0,fg+=e,QD++,fg>.8","em=0,UPX.gd(e),fg+=e,QD++,fg>.8");
+P("e<.4&&Lb(u,c)","e<.4&&UPX.gov(u,c)");
+P("Object.assign(w,{VTk:i=>st[i],","Object.assign(w,{OD,VTk:i=>st[i],");
+/* метро: алсын вагоныг зурахгүй, сүүдрийг нь энгийн хэлбэрээр */
+P(":(this.iC.setMatrixAt(l,s),",":m<UPX.mR&&(this.iC.setMatrixAt(l,s),");
+P("this.iC.castShadow=!0,n(this.iC,28)","this.iC.castShadow=!0,this.iC.shadowGeo=UPX.hull(\"metro\",this.iC.geometry),n(this.iC,28)");
+/* энэ хувилбар хамаагүй хөнгөн болсон: хадгалсан түвшинг дахин дээрээс нь эхлүүлнэ */
+P('me.get("gn")!==14&&(me.set("gn",14),','me.get("gn")!==15&&(me.set("gn",15),');
 };

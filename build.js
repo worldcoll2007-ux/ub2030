@@ -13,10 +13,11 @@ const PN=(n,a,b)=>{const c=js.split(a).length-1;if(c!==n){bad=1;console.log('MAT
 require('./patches.js')(P,PN);
 for(const [x,y] of require('./src/photo.patch.js'))P(x,y);
 if(process.env.FILM)require('./art/trailer/film.js')(P);
+else require('./src/phone.patch.js')(P);
 
 /* ---------- modules ---------- */
 const live=new Set(['dn','Wt','ir','i0','Wc','cy']);                      // get their value later, or are changed by a module
-const files=['vehicles','perf','world-ui','gait','guns','gear','people','cars4','kits','hud','cross','share','photo'].map(f=>f+'.js');
+const files=['vehicles','perf','world-ui','gait','guns','gear','people','cars4','kits','hud','cross','share','photo','occ'].map(f=>f+'.js');
 let mods='',need=new Set;for(const f of['ub-first.js',...files,'ub-last.js']){const r=port(fs.readFileSync('src/'+f,'utf8'),names,live,f);if(r.miss)bad=1;r.need.forEach(n=>need.add(n));mods+=r.code+'\n'}
 const css=fs.readFileSync('src/hud.css','utf8')+fs.readFileSync('src/ub.css','utf8');
 const alias='const '+[...need].map(n=>`${n}$=${names[n]}`).join(',')+';\n';

@@ -128,11 +128,22 @@ void face(inout vec3 c){fM=0.;fG=0.;fE=vec3(0.);float x=vK.x,X=abs(x),y=vK.y,W=u
   return e};
 
  /* soft contact shadow under each car */
- const blobG=new B.PlaneGeometry(1,1).rotateX(-Math.PI/2),blobM=new B.ShaderMaterial({transparent:!0,depthWrite:!1,polygonOffset:!0,polygonOffsetFactor:-3,polygonOffsetUnits:-6,
-  vertexShader:"varying vec2 v;void main(){v=uv*2.-1.;vec4 p=modelViewMatrix*vec4(position,1.);p.xyz*=.985;gl_Position=projectionMatrix*p;}",
-  fragmentShader:"varying vec2 v;void main(){vec2 q=smoothstep(vec2(1.),vec2(.45),abs(v));gl_FragColor=vec4(0.,0.,0.,q.x*q.y*.62);}"});
+ /* q: машины төвөөс хэдэн метр, h: их биеийн хагас хэмжээ. Их биеийн доор хар, ирмэгээс гадагш 40 см-т арилна */
+ const blobF="varying vec2 v;varying vec2 h;void main(){vec2 q=abs(v)-h+.35;float d=length(max(q,0.))+min(max(q.x,q.y),0.)-.35;gl_FragColor=vec4(0.,0.,0.,.86*(1.-smoothstep(-.32,.44,d)));}",
+  blobO={transparent:!0,depthWrite:!1,polygonOffset:!0,polygonOffsetFactor:-3,polygonOffsetUnits:-6,fragmentShader:blobF},
+  blobG=new B.PlaneGeometry(1,1).rotateX(-Math.PI/2),blobM=new B.ShaderMaterial({...blobO,vertexShader:"varying vec2 v;varying vec2 h;void main(){vec2 s=vec2(length(modelMatrix[0].xyz),length(modelMatrix[2].xyz));v=position.xz*s;h=s*.5-.45;vec4 p=modelViewMatrix*vec4(position,1.);p.xyz*=.985;gl_Position=projectionMatrix*p;}"});
+ UP.blobI=new B.ShaderMaterial({...blobO,vertexShader:"attribute vec2 hs;varying vec2 v;varying vec2 h;void main(){v=position.xz;h=hs;vec4 p=modelViewMatrix*instanceMatrix*vec4(position,1.);p.xyz*=.982;gl_Position=projectionMatrix*p;}"});
+ UP.blobG=k=>{const V=wr[k],a=V.hw,b=V.len/2,g=new B.PlaneGeometry(a*2+.9,b*2+.9).rotateX(-Math.PI/2).translate(0,.07,0);g.setAttribute("hs",new B.Float32BufferAttribute([a,b,a,b,a,b,a,b],2));return g};
 
- UP.kit=v=>{v.ku=null;if(v.V.bike||!v.g)return;const b=v.bl5=new B.Mesh(blobG,blobM);b.scale.set(v.V.hw*2.35,1,v.V.len*1.12);b.position.y=.03;b.renderOrder=2;v.near.add(b);
+ /* сүүдрийн хэлбэр: машины хажуугийн дүрсээр битүү их бие (цонхоор гэрэл цоорохгүй), 1000 биш ~150 гурвалжин */
+ const hulls={};UP.hull=(k,g)=>{if(hulls[k])return hulls[k];const p=g.attributes.position.array,ix=g.index&&g.index.array,m=ix?ix.length:p.length/3,I=i=>(ix?ix[i]:i)*3,N=16;let a=1e9,b=-1e9;for(let i=2;i<p.length;i+=3){a=Math.min(a,p[i]);b=Math.max(b,p[i])}
+  const Z=[],T=[],W=[],X=[],P=[];for(let i=0;i<=N;i++){Z.push(a+(b-a)*(.012+.976*i/N));T.push(.3);W.push(.3);X.push(.2);P.push([])}
+  for(let i=0;i<m;i+=3){const q=[I(i),I(i+1),I(i+2)];for(let e=0;e<3;e++){const u=q[e],v=q[(e+1)%3],z0=p[u+2],z1=p[v+2];if(z0===z1)continue;for(let n=0;n<=N;n++){const t=(Z[n]-z0)/(z1-z0);if(t<0||t>1)continue;P[n].push(Math.abs(p[u]+(p[v]-p[u])*t),p[u+1]+(p[v+1]-p[u+1])*t)}}}
+  for(let n=0;n<=N;n++){const l=P[n];for(let i=0;i<l.length;i+=2){T[n]=Math.max(T[n],l[i+1]);W[n]=Math.max(W[n],l[i])}for(let i=0;i<l.length;i+=2)if(l[i+1]>T[n]-.16)X[n]=Math.max(X[n],l[i]);X[n]=Math.max(X[n],W[n]*.55)}
+  const v=[],d=[];for(let n=0;n<=N;n++){const y=T[n]*.58,w=W[n]*.97,x=X[n]*.97;for(const[c,h]of[[-w,.10],[-w,y],[-x,T[n]],[x,T[n]],[w,y],[w,.10]])v.push(c,h,Z[n])}for(let n=0;n<N;n++)for(let e=0;e<5;e++){const u=n*6+e,c=u+1,l=u+6,h=u+7;d.push(u,l,c,c,l,h,u,c,l,c,h,l)}for(const n of[0,N])for(let e=1;e<5;e++)d.push(n*6,n*6+e,n*6+e+1,n*6,n*6+e+1,n*6+e);
+  const r=new B.BufferGeometry;r.setAttribute("position",new B.Float32BufferAttribute(v,3));r.setIndex(d);r.computeBoundingSphere();return hulls[k]=r};
+
+ UP.kit=v=>{v.ku=null;if(v.V.bike||!v.g)return;{const y=v.b&&v.b.children[0];if(y&&y.shadowGeo&&!v.V.x4)y.shadowGeo=UP.hull(v.k,y.shadowGeo)}const b=v.bl5=new B.Mesh(blobG,blobM);b.scale.set(v.V.hw*2+.9,1,v.V.len+.9);b.position.y=.03;b.renderOrder=2;v.near.add(b);
   const k=kitGeo(v.k);if(!k)return;const m=v.km=new B.Mesh(k.o,faceMat(v));m.receiveShadow=!0;m.rotation.order=v.b.rotation.order;v.g.add(m)};
  UP.un=v=>{if(!v.g)return;if(v.km){v.km.material.dispose();v.km=null}if(v.own5){for(const g of v.own5)g.dispose();v.own5=null}v.wear=0;v.dn=0};
  UP.place=v=>{v.km&&v.km.rotation.copy(v.b.rotation)};
