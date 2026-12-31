@@ -43,4 +43,6 @@
  T.mark=(k,o)=>T.ev.push([T.cur,T.i/30,k,o]);
  const st=document.createElement('style');st.textContent='#hud,#msg,#big{display:none!important}';document.head.append(st);
  T.off=()=>{const p=G.p;p.w={};p.cur='fist';p.hp=100};T.off();
+ /* every frame is a picture of its own: nothing may be skipped and appear late */
+ if(G.UP.occ)G.UP.occ.on=0;
 })();
