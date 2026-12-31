@@ -10,7 +10,7 @@
   U.uSv.value.set(T1.x,T1.y,-T1.z,low*clr);const s=gt.sc.value,h=gt.skH.value;
   U.uIc.value.set(s.r*.30+h.r*.12,s.g*.24+h.g*.12,s.b*.15+h.b*.14,tt(5.5e-4,2.6e-4,Yt(d.y*2)));
   U.uHz.value.set(h.r,h.g,h.b,(1-n)*7e-5*(1+c.c));U.uGd.value=low*clr*(1-n);
-  const wet=gt.wet.value*(1-gt.snow.value)*(UP.sun5===void 0?1:UP.sun5);U.uRf.value=0;
+  const wet=gt.wet.value*(1-gt.snow.value)*Math.max(UP.sun5===void 0?1:UP.sun5,Yt((n-.5)*3));U.uRf.value=0;
   if(P.r0&&wet>.12&&hq()&&!M.scope){const u=P.mRf.uniforms;u.tD.value=o.depthTexture;u.tC.value=o.texture;u.uPj.value.copy(U.uPj.value);T2.set(0,1,0).transformDirection(he.matrixWorldInverse);u.uUp.value.set(T2.x,T2.y,-T2.z,wet);
    const m=he.matrixWorld.elements,k=2048,w=(v)=>((v%k)+k)%k;u.uWx.value.set(m[0],m[4],-m[8],w(m[12]));u.uWz.value.set(m[2],m[6],-m[10],w(m[14]));u.uTm.value.set(gt.time.value,gt.rain.value,1/r,1/a);u.uS.value.copy(P.uS.value);u.uM.value.copy(P.uM.value);
    P.blit(P.mRf,P.r0);U.tR.value=P.r0.texture;U.uRf.value=1}};

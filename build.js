@@ -11,14 +11,17 @@ const P=(a,b,n)=>{const c=js.split(a).length-1;if(c!==1){bad=1;console.log('MATC
 /* …or exactly n times */
 const PN=(n,a,b)=>{const c=js.split(a).length-1;if(c!==n){bad=1;console.log('MATCH',c,'of',n,a.slice(0,110))}else js=js.split(a).join(b)};
 require('./patches.js')(P,PN);
+for(const [x,y] of require('./src/photo.patch.js'))P(x,y);
+if(process.env.FILM)require('./art/trailer/film.js')(P);
 
 /* ---------- modules ---------- */
 const live=new Set(['dn','Wt','ir','i0','Wc','cy']);                      // get their value later, or are changed by a module
-const files=['vehicles','perf','world-ui','gait','guns','gear','people','cars4','kits','hud','cross','share'].map(f=>f+'.js');
+const files=['vehicles','perf','world-ui','gait','guns','gear','people','cars4','kits','hud','cross','share','photo'].map(f=>f+'.js');
 let mods='',need=new Set;for(const f of['ub-first.js',...files,'ub-last.js']){const r=port(fs.readFileSync('src/'+f,'utf8'),names,live,f);if(r.miss)bad=1;r.need.forEach(n=>need.add(n));mods+=r.code+'\n'}
 const css=fs.readFileSync('src/hud.css','utf8')+fs.readFileSync('src/ub.css','utf8');
 const alias='const '+[...need].map(n=>`${n}$=${names[n]}`).join(',')+';\n';
-P('IP().catch(i=>{',`{${alias}UPX.ub={Zc,cg,xu,vs,ce,L1,nf,S6,Qo,vr,sr,iu,ru,ec,Lv,jl,Xv,gv,V6};{const st=document.createElement("style");st.textContent=${JSON.stringify(css)};document.head.append(st)}\n${mods}}${DBG?'w.UP=UPX;':''}IP().catch(i=>{`);
+P('IP().catch(i=>{',`{${alias}UPX.ub={Zc,cg,xu,vs,ce,L1,nf,S6,Qo,vr,sr,iu,ru,ec,Lv,jl,Xv,gv,V6,Ko,ki,rd,WB,od,kd,HB,I8,Vi,KA,yr};{const st=document.createElement("style");st.textContent=${JSON.stringify(css)};document.head.append(st)}\n${mods}}${DBG?'w.UP=UPX;':''}IP().catch(i=>{`);
+{const d='photo',q=crypto.createHash('sha1');for(const f of fs.readdirSync(d).sort())q.update(fs.readFileSync(path.join(d,f)));P('?v=PHV','?v='+q.digest('hex').slice(0,8))}
 if(bad)process.exit(1);
 
 /* ---------- pack ---------- */
@@ -31,5 +34,5 @@ let html=fs.readFileSync('index.html','utf8');const T=`/*TABLE*/const F=${JSON.s
 if(!/\/\*TABLE\*\/[^]*?\/\*END\*\//.test(html)){console.log('index.html has no table');process.exit(1)}
 html=html.replace(/\/\*TABLE\*\/[^]*?\/\*END\*\//,()=>T);
 const out=process.env.OUT||'.';fs.mkdirSync(out,{recursive:true});fs.writeFileSync(path.join(out,'code.bin'),bin);fs.writeFileSync(path.join(out,'index.html'),html);
-if(out!=='.')for(const f of fs.readdirSync('.'))if(/^(d\d\.bin|s\d+\.webp)$/.test(f)&&!fs.existsSync(path.join(out,f)))fs.symlinkSync(path.resolve(f),path.join(out,f));
+if(out!=='.')for(const f of fs.readdirSync('.'))if(/^(d\d\.bin|s\d+\.webp|photo)$/.test(f)&&!fs.existsSync(path.join(out,f)))fs.symlinkSync(path.resolve(f),path.join(out,f));
 console.log('ok code',js.length,'packed',(bin.length/1048576).toFixed(2)+' MB');
