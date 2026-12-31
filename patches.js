@@ -106,7 +106,7 @@ P("outgoingLight=mix(outgoingLight,outgoingLight*.5+sk*fr*.9+uSc*","outgoingLigh
 P("outgoingLight=mix(outgoingLight,sk,fr*(.15+.42*uWet)*(asph+pav*.4)","outgoingLight=mix(outgoingLight,sk,fr*(.15+.42*uWet*(1.-.8*smoothstep(0.,.3,uRain)))*(asph+pav*.4)");
 /* хүний сүүдэр хөдөлгөөнөөсөө хоцрохгүй */
 P("vec3 c=min(texture(tC,min((v+d*uE)*uS,uM)).rgb,vec3(40.));float l=max(c.r,max(c.g,c.b));","vec3 c=texture(tC,min((v+d*uE)*uS,uM)).rgb;if(!(c.r+c.g+c.b>=0.))return vec3(0.);c=min(c,vec3(40.));float l=max(c.r,max(c.g,c.b));");
-P("%(L.tr&&!L.ug?5:ie.lv>1?3:2)||(ct.shadowMap.needsUpdate=!0)","%(L.tr&&!L.ug?5:ie.lv>1?2:1)||(ct.shadowMap.needsUpdate=!0)");
+P("%(L.tr&&!L.ug?5:ie.lv>1?3:2)||(ct.shadowMap.needsUpdate=!0)","%(L.tr&&!L.ug?2:1)||(ct.shadowMap.needsUpdate=!0)");
 /* ---------- хүн: гүйлт, алхалт, гар, буу барих ---------- */
 P("r=.4*s+.42*n,o=i.ph||0","r=.44*s,o=i.ph||0");
 P("Math.max(0,Math.cos(o))*(.66*s+.85*n)","Math.max(0,Math.cos(o))*.70*s");
@@ -170,7 +170,7 @@ P("m:y[3]}","m:y[3]&1}");
 P("u.gm={};","UPX.wear(u.rig,y?y[3]>>1:0),u.gm={};");
 P("n===\"ch\"?fA.ch=s:fA[n]=+s","n===\"ch\"?fA.ch=s:fA[n]=+s,n===\"cc\"&&(fA.kit=UPX.kit0()&~1)");
 /* ---------- гацалт: цаана нь нуугдсаныг зурахгүй (src/occ.js) ---------- */
-P("(rA.isMesh||rA.isLine||rA.isPoints)&&(!rA.frustumCulled||G.intersectsObject(rA))){","(rA.isMesh||rA.isLine||rA.isPoints)&&(!rA.frustumCulled||G.intersectsObject(rA))&&(!rA.oq||rA.oq(DA))){");
+P("(rA.isMesh||rA.isLine||rA.isPoints)&&(!rA.frustumCulled||G.intersectsObject(rA))){","(rA.isMesh||rA.isLine||rA.isPoints)&&(!rA.frustumCulled||rA.s7===UPX.s7||G.intersectsObject(rA))&&(!rA.oq||rA.oq(DA))){");
 /* өвсгүй газар (зам, талбай) өвсний нүдийг зурахгүй */
 P("return r[o]=s[0]*255,r[o+1]=s[1]*255,r[o+2]=s[2]*255,r[o+3]=255,1}","return UPX.gc(this,A,e,s[0]>.004,s[2]>.016),r[o]=s[0]*255,r[o+1]=s[1]*255,r[o+2]=s[2]*255,r[o+3]=255,1}");
 P("if(f.m.visible=x<g.R,g.far){","if(f.m.visible=x<g.R&&UPX.gp(this,h,g.name,f.m.position.x,f.m.position.z),g.far){");
@@ -196,4 +196,27 @@ P(":(this.iC.setMatrixAt(l,s),",":m<UPX.mR&&(this.iC.setMatrixAt(l,s),");
 P("this.iC.castShadow=!0,n(this.iC,28)","this.iC.castShadow=!0,this.iC.shadowGeo=UPX.hull(\"metro\",this.iC.geometry),n(this.iC,28)");
 /* энэ хувилбар хамаагүй хөнгөн болсон: хадгалсан түвшинг дахин дээрээс нь эхлүүлнэ */
 P('me.get("gn")!==14&&(me.set("gn",14),','me.get("gn")!==15&&(me.set("gn",15),');
+/* ---------- гацалт: процессорын ажлыг хөнгөлнө (src/fast.js) ---------- */
+P("rA.matrixWorldAutoUpdate===!0&&rA.updateMatrixWorld(),DA.parent===null","rA.matrixWorldAutoUpdate===!0&&(UPX.umw?UPX.umw(rA):rA.updateMatrixWorld()),DA.parent===null");
+P("yo(rA,DA,0,D.sortObjects),p.finish()","UPX.pre5&&UPX.pre5(rA,DA,G),yo(rA,DA,0,D.sortObjects),p.finish()");
+P("let _A=rA.children;for(let fe=0,ve=_A.length;fe<ve;fe++)yo(_A[fe],DA,BA,xA)","let _A=rA.fl5||rA.children;for(let fe=0,ve=_A.length;fe<ve;fe++)yo(_A[fe],DA,BA,xA)");
+P("b(B,I,E.camera,N,this.type)}E.isPointLightShadow","UPX.shp?UPX.shp(b,B,I,E.camera,N,this.type,t):b(B,I,E.camera,N,this.type)}E.isPointLightShadow");
+P("let C=v.children;for(let K=0,k=C.length;K<k;K++)b(C[K],B,I,z,Z)}","if(UPX.flat)return;let C=v.children;for(let K=0,k=C.length;K<k;K++)b(C[K],B,I,z,Z)}");
+P("if(n.get(l)!==u&&(A.update(l),n.set(l,u)),a.isInstancedMesh","if(l.f6!==u&&(UPX.gup?UPX.gup(A,l):A.update(l),l.f6=u),a.isInstancedMesh");
+/* газар нь зурагдаж амжаагүй бол «өвсгүй» гэж тэмдэглэхгүй: зурагдмагц дахин асууна */
+P("if(this.key[t]===n)return 0;this.key[t]=n;let s=this.w.cover(A+.5,e+.5)","if(this.key[t]===n||UPX.gx(this,t,A,e))return 0;this.key[t]=n;let s=this.w.cover(A+.5,e+.5)");
+P("t,n=.7,s){let r=this.u;r.uPl.value.set(A,e,0);","t,n=.7,s){let r=this.u;UPX.gy(this);r.uPl.value.set(A,e,0);");
+/* газрын зургийг будах ажлыг жижиг хэсгүүдэд хуваана: нэг нь ч зогсолт үүсгэхгүй */
+P("yield;let P=l.getImageData(0,0,s,s).data,Q=g.getImageData(0,0,s,s).data,N=this.o;","l.getImageData(0,0,1,1);yield;let P=l.getImageData(0,0,s,s).data;yield;let Q=h?g.getImageData(0,0,s,s).data:null,N=this.o;h&&(yield);");
+P("for(let E=0;E<P.length;E+=4)N[E]=P[E],N[E+1]=P[E+1],N[E+2]=P[E+2],N[E+3]=Q[E]","UPX.mg(N,P,Q)");
+/* ойрын газар зурагдаж амжихгүй бол түр илүү хугацаа өгнө */
+P("w.nm.update(i,e,t>10?30:L.tr?1.1:2)","w.nm.update(i,e,t>10?30:L.tr?1.1:UPX.pb(w.nm,i,e))");
+P('l.lineJoin="miter",Ao(o-4,a-4,u+4,c+4,E=>{let J=Le.po[E],$=Le.po[E+1],G=Le.p;','l.lineJoin="miter";let Y5=[];Ao(o-4,a-4,u+4,c+4,E=>{Y5.push(E)});for(let i5=0;i5<Y5.length;i5++){let E=Y5[i5],J=Le.po[E],$=Le.po[E+1],G=Le.p;');
+P('l.fillStyle="rgb(0,0,112)",l.fill()}),yield;','l.fillStyle="rgb(0,0,112)",l.fill();if(i5%6===5){l.getImageData(0,0,1,1);yield}}l.getImageData(0,0,1,1);yield;');
+P("yield;let Z=G2(o-16","l.getImageData(0,0,1,1);yield;let Z=G2(o-16");
+P("yield;for(let E of v1){let J=0;","l.getImageData(0,0,1,1);h&&g.getImageData(0,0,1,1);yield;for(let E of v1){let J=0;");
+P("if(yield,h){for(let J of Z)","if(l.getImageData(0,0,1,1),yield,h){for(let J of Z)");
+P("g.restore()}}d();let T=","g.restore()}g.getImageData(0,0,1,1);yield}d();let T=");
+P('f=(E,J,$,G)=>{E.strokeStyle=G,E.lineWidth=$,E.beginPath(),p(E,J),E.stroke()}','f=(E,J,$,G)=>{E.strokeStyle=G,E.lineWidth=$,UPX.ln(E,J,o,a,u,c,$)}');
+P("l.fill(),++z%400===399&&(yield)","l.fill(),++z%200===199&&(l.getImageData(0,0,1,1),yield)");
 };

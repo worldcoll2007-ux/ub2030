@@ -20,4 +20,7 @@
  const W=32,gk=new Int32Array(W*W).fill(-2147483648),gv=new Uint8Array(W*W);
  UP.gc=(g,x,z,gr,st)=>{const a=x>>3,b=z>>3,i=(b&W-1)*W+(a&W-1),k=a*73856093^b*19349663;if(gk[i]!==k){gk[i]=k;gv[i]=0}gv[i]|=(gr?1:0)|(st?2:0)};
  UP.gp=(g,s,n,x,z)=>{const q=n==="stone"?2:1,a1=x+s-.01>>3,b1=z+s-.01>>3;for(let b=z>>3;b<=b1;b++)for(let a=x>>3;a<=a1;a++){const i=(b&W-1)*W+(a&W-1);if(gk[i]===(a*73856093^b*19349663)&&gv[i]&q)return!0}return!1};
+ /* газар нь хараахан зурагдаагүй нүдийг хоосон орхиод, шинэ хэсэг зурагдмагц дахин тойрч асууна */
+ UP.gx=(g,t,x,z)=>{const n=g.w.nm;if(!n||n.at(x+.5,z+.5)>=0)return!1;g.mis5=1;const K=-2147483648;if(g.key[t]!==K){g.key[t]=K;const o=t*4,m=g.m;if(m[o]|m[o+1]|m[o+2]){m[o]=m[o+1]=m[o+2]=0;g.pend=(g.pend||0)+1}}return!0};
+ UP.gy=g=>{const n=g.w.nm;if(!n||!n.L)return;const l=n.L[0];if(l.n5===void 0){l.n5=0;const st=l.store;l.store=function(){l.n5++;return st.apply(this,arguments)}}if(g.mis5&&g.ring>56&&g.s5!==l.n5){g.s5=l.n5;g.mis5=0;g.ring=0}};
 }
