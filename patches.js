@@ -1,7 +1,7 @@
 // Үндсэн кодонд хийх өөрчлөлтүүд. Эхний нь хайх текст, хоёр дахь нь оронд нь тавих текст.
 // UPX нь src/ доторх хэсгүүдийн дундын сав (Уянгад UP гэж нэрлэдэг).
 module.exports=(P,PN)=>{
-P('(()=>{var Gb=','(()=>{var UPX={sil:{"m4": "M1 15l11-2v-1c0-1 1-2 2-2h6l1-2h8V6c0-1 1-2 2-2h6c1 0 2 1 2 2v2h9l1-3h3v3h11v3H52l-1 3H35l2 11-6 2-4-11h-3l-2 8h-5l1-9c-2 0-3 0-4 1L5 23c-2 1-4 0-4-2zM25 17c0 2-1 3-3 3v-3z", "smg": "M4 9l1 15H2L1 9zM5 10h9l1-2h26l1-3h3v3h2v2h11v3H47l-1 4H36l3 13-6 1-4-14h-4l-2 8h-6l2-8h-4l-1-3H5zM26 17c0 2-1 3-3 3v-3z", "lmg": "M1 13l12 0 1-2h9l1-3h12l1-2h4v2h22v3H49l12 15-2 1-13-15h-6v3h-4v11H23V15h-1l-3 9h-5l2-8-13 6c-1 0-2-1-2-2z"}};var Gb=');
+P('(()=>{var Gb=','(()=>{var UPX={play:(()=>{try{const s=sessionStorage;if(/[?&]play=1\\b/.test(location.search)||/^android-app:\\/\\/mn\\.ub2030\\.game\\b/.test(document.referrer))s.setItem("play5","1");return s.getItem("play5")==="1"?1:0}catch{return /[?&]play=1\\b/.test(location.search)?1:0}})(),sil:{"m4": "M1 15l11-2v-1c0-1 1-2 2-2h6l1-2h8V6c0-1 1-2 2-2h6c1 0 2 1 2 2v2h9l1-3h3v3h11v3H52l-1 3H35l2 11-6 2-4-11h-3l-2 8h-5l1-9c-2 0-3 0-4 1L5 23c-2 1-4 0-4-2zM25 17c0 2-1 3-3 3v-3z", "smg": "M4 9l1 15H2L1 9zM5 10h9l1-2h26l1-3h3v3h2v2h11v3H47l-1 4H36l3 13-6 1-4-14h-4l-2 8h-6l2-8h-4l-1-3H5zM26 17c0 2-1 3-3 3v-3z", "lmg": "M1 13l12 0 1-2h9l1-3h12l1-2h4v2h22v3H49l12 15-2 1-13-15h-6v3h-4v11H23V15h-1l-3 9h-5l2-8-13 6c-1 0-2-1-2-2z"}};var Gb=');
 /* ---------- машинд суух, буух ---------- */
 P('function Qc(i){','function Qc(i){if(UPX.wantEnter(i))return;');
 P('function _a(i){','function _a(i){let q=L.car;_a0(i);q&&!L.car&&UPX.left(q,i)}function _a0(i){');
@@ -219,4 +219,26 @@ P("if(yield,h){for(let J of Z)","if(l.getImageData(0,0,1,1),yield,h){for(let J o
 P("g.restore()}}d();let T=","g.restore()}g.getImageData(0,0,1,1);yield}d();let T=");
 P('f=(E,J,$,G)=>{E.strokeStyle=G,E.lineWidth=$,E.beginPath(),p(E,J),E.stroke()}','f=(E,J,$,G)=>{E.strokeStyle=G,E.lineWidth=$,UPX.ln(E,J,o,a,u,c,$)}');
 P("l.fill(),++z%400===399&&(yield)","l.fill(),++z%200===199&&(l.getImageData(0,0,1,1),yield)");
+/* Апп (Google Play) ба онлайны дүрэм: src/play.js. UPX.play = аппаас нээсэн. Аппад архи, тамхи гарахгүй */
+P('R.innerHTML="",A.on?J(R):q(R)','R.innerHTML="",A.on?J(R):q(R),UPX.pft(R)');
+P('for(let Y of A.P.values())F(Y.name,Y.col,Math.round(Y.hp)+"%"+E(Y));','for(let Y of A.P.values())F(Y.name,Y.col,Math.round(Y.hp)+"%"+E(Y)),UPX.prow(R.lastChild,Y,D);');
+P('Найзаа ирмэгц энд гарна.")),A.tr&&A.tr.voice','Найзаа ирмэгц энд гарна.")),UPX.plog(R,D),A.tr&&A.tr.voice');
+P('_e("bnet").onclick=()=>f()','_e("bnet").onclick=()=>UPX.rul(f)');P('{open:f,close:y,','{open:()=>UPX.rul(f),close:y,');
+P('again:R=>{f(),R.srv?I(R.srv):k(R.rc)}','again:R=>UPX.rul(()=>{f(),R.srv?I(R.srv):k(R.rc)})');
+P('location.href.split("#")[0]+"#"+u:""','location.href.split(UPX.play?/[?#]/:"#")[0]+"#"+u:""');
+P('e.urls||window.__brokers||aH','e.urls||window.__brokers||(UPX.play?["wss://ub2030.ub2030.workers.dev/mq",...aH]:aH)');
+P('Object.keys(L.inv).filter(n=>Bi[n])','Object.keys(L.inv).filter(n=>Bi[n]&&!(UPX.play&&/^(arhi|tam|piv)$/.test(n)))');
+P('A.onvoice=(e,t,n)=>{let s=this.tid.get(e),r=','A.onvoice=(e,t,n)=>{if(UPX.blk(this.tid.get(e)||""))return;let s=this.tid.get(e),r=');
+P('A.ontrack=(e,t)=>this.voice.track(e,t)','A.ontrack=(e,t)=>this.voice.track(e,t&&UPX.blk(this.tid.get(e)||"")?null:t)');
+P('this.cb.chat&&this.cb.chat(n[1],n[2])','UPX.chin({i:String(n[3]||""),name:String(n[1])},n[2])&&this.cb.chat&&this.cb.chat(UPX.cw(n[1]),UPX.cw(n[2]))');
+P('event(A,e,t){if(UPX.mEv&&UPX.mEv(A,e,t))return;let n=this.G,s=n.p,','event(A,e,t){if(UPX.bev(A,e,t)||UPX.mEv&&UPX.mEv(A,e,t))return;let n=this.G,s=n.p,');
+P('(n.name=Wo(e.n,14)||"Тоглогч")','(n.name=UPX.cw(Wo(e.n,14))||"Тоглогч")');
+P('function us(i,A,e,t){','function us(i,A,e,t){if(UPX.play){if(A==="smoke")return;if(A==="vodka"||A==="beer")A="coffee"}');
+P('D&&!l&&(us(x,D.k,D.t,D.d),','D&&!l&&!(UPX.play&&D.k==="smoke")&&(us(x,D.k,D.t,D.d),');
+P('L.inv={a9:45,tam:10,bandage:2,bread:1}','L.inv={a9:45,...UPX.play?{}:{tam:10},bandage:2,bread:1}');
+P('["smoke",`Тамхи ${s("tam")}`],["vodka",`Архи ${s("arhi")}`],["beer",`Пиво ${s("piv")}`],','...UPX.play?[]:[["smoke",`Тамхи ${s("tam")}`],["vodka",`Архи ${s("arhi")}`],["beer",`Пиво ${s("piv")}`]],');
+P('["piv","Пиво 0.5 л",4500,"Бага зэрэг согтоно"],["arhi","Архи 0.5 л",24e3,"5 хундага. Амархан согтоно"],["tam","Тамхи, 20 ширхэг",9500,"Амьсгаадуулна"],','...UPX.play?[]:[["piv","Пиво 0.5 л",4500,"Бага зэрэг согтоно"],["arhi","Архи 0.5 л",24e3,"5 хундага. Амархан согтоно"],["tam","Тамхи, 20 ширхэг",9500,"Амьсгаадуулна"]],');
+P('t=[["beer","Пиво 0.5 л","+4 хоол, бага зэрэг согтоно",8e3,"piv"],["vodka","Архи 50 г","Хурдан согтоно. Олон уувал ухаан алдана",1e4,"arhi"],','t=[...UPX.play?[]:[["beer","Пиво 0.5 л","+4 хоол, бага зэрэг согтоно",8e3,"piv"],["vodka","Архи 50 г","Хурдан согтоно. Олон уувал ухаан алдана",1e4,"arhi"]],');
+P('"Тэнхээ дүүрнэ, согтуу гаргана"','UPX.play?"Тэнхээ дүүрнэ":"Тэнхээ дүүрнэ, согтуу гаргана"');
+P('"18-аас доош насныханд зарахгүй."','UPX.play?"Кофе уугаад амар.":"18-аас доош насныханд зарахгүй."');
 };

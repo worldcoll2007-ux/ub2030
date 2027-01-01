@@ -2,12 +2,16 @@
 // Энэ файлыг өөрчлөх шаардлагагүй. MAX = хэдэн хүн хүртэл.
 import { DurableObject } from 'cloudflare:workers';
 const MAX = 200, NEAR = 24, IPMAX = 150, TICK = 100, FAR = 420, MSG = 12000;
+// Өрөөгөөр тоглогчдын (Уянга, УБ-ын өрөө) дамжуулагч. Хаягдал ихсэж хотын эрхийг идэхээс өдрийн хязгаартай: дуусвал тоглоом нийтийн серверээр холбогдоно
+const RDAY = 700000, RMAX = 400, ROOM = 20, SITES = /^https:\/\/(uyanga[\w-]*\.vercel\.app|ub2030\.ub2030\.workers\.dev)$|^http:\/\/localhost(:\d+)?$/;
+// Гомдлыг зөвхөн эзэн нь уншина: /reports.html#түлхүүр. Энд зөвхөн түлхүүрийн хээ байна
+const OWNER = '8b5c793fc34ca647c18df4f5b49f2dbaa3bd508b883a743128a687f45266a3c2', DAY = 864e5;
 const ECO = 200; // үнэгүй багцад ирсэн мессежийг тоолдог тул тоглоом секундэд 5-аас олон илгээхгүй
 
 export default {
   async fetch(q, env) {
     const u = new URL(q.url).pathname;
-    if (u === '/ws' || u === '/ub30') return env.CITY.get(env.CITY.idFromName('ulaanbaatar'), { locationHint: 'apac' }).fetch(q);
+    if (u === '/ws' || u === '/ub30' || u === '/mq' || u === '/rep') return env.CITY.get(env.CITY.idFromName('ulaanbaatar'), { locationHint: 'apac' }).fetch(q);
     return env.ASSETS.fetch(q);
   }
 };
@@ -16,13 +20,17 @@ const now = () => Date.now(), num = v => typeof v === 'number' && v === v && v >
 const nums = (a, m) => { if (!Array.isArray(a) || a.length > m) return 0; for (const v of a) if (!num(v)) return 0; return 1; };
 const clean = (t, m) => String(t).replace(/[\u0000-\u001f<>&]/g, '').trim().slice(0, m);
 const D = (a, b) => { const x = a.x - b.x, z = a.z - b.z; return Math.sqrt(x * x + z * z); };
+const hex = async t => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)))].map(v => v.toString(16).padStart(2, '0')).join('');
 const from = (k, c, p) => { const b = new Uint8Array(3 + p.length); b[0] = k; b[1] = c.id >> 8; b[2] = c.id & 255; b.set(p, 3); return b; };
 
 export class City extends DurableObject {
-  constructor(ctx, env) { super(ctx, env); this.ipm = +env.IPMAX || IPMAX; this.S = new Map(); this.I = new Map(); this.nid = 1; this.tick = 0; this.tm = 0; }
+  constructor(ctx, env) { super(ctx, env); this.ipm = +env.IPMAX || IPMAX; this.S = new Map(); this.I = new Map(); this.nid = 1; this.tick = 0; this.tm = 0;
+    this.Q = new Set(); this.rc = 0; this.rd = ''; this.R = []; this.mu = {}; this.rl = new Map(); // дамжуулагч, гомдол, дуугүй болгосон хүмүүс
+    this.db = ctx && ctx.storage && ctx.storage.get ? ctx.storage : null; if (this.db) try { ctx.blockConcurrencyWhile(async () => { try { this.R = await this.db.get('rep') || []; this.mu = await this.db.get('mute') || {}; const d = await this.db.get('relay'); if (d) { this.rd = d[0]; this.rc = d[1]; } } catch (e) {} }); } catch (e) {} }
   live() { let n = 0; for (const c of this.S.values()) if (c.on) n++; return n; }
   fetch(q) {
-    if (new URL(q.url).pathname === '/ub30') return new Response(JSON.stringify({ ub30: 1, n: this.live(), max: MAX }), { headers: { 'content-type': 'application/json', 'access-control-allow-origin': '*', 'cache-control': 'no-store' } });
+    const at = new URL(q.url).pathname; if (at === '/rep') return this.rep(q); if (at === '/mq') return this.relay(q);
+    if (at === '/ub30') return new Response(JSON.stringify({ ub30: 1, n: this.live(), max: MAX }), { headers: { 'content-type': 'application/json', 'access-control-allow-origin': '*', 'cache-control': 'no-store' } });
     if ((q.headers.get('upgrade') || '').toLowerCase() !== 'websocket') return new Response('', { status: 426 });
     const ip = q.headers.get('cf-connecting-ip') || ''; let same = 0; for (const c of this.S.values()) if (c.ip === ip) same++;
     if (same >= this.ipm) return new Response('', { status: 429 });
@@ -45,11 +53,11 @@ export class City extends DurableObject {
   // ---------- what a player says
   msg(c, d) {
     if (c.dead) return; const t = now(), S = this.S; c.rx = t; if (t - c.tk > 1000) { c.tk = t; c.pk = c.vk = 0; }
-    if (typeof d !== 'string') { const p = new Uint8Array(d); if (!c.on || p.length < 4 || p.length > MSG || ++c.vk > 60) return; const k = p[0]; if (k === 3) this.voice(c, p.subarray(1)); else if (k === 13) { const n = p[1] << 8 | p[2]; if (n > 0 && 3 + n < p.length) { this.voice(c, p.subarray(3, 3 + n)); this.voice(c, p.subarray(3 + n)); } } else if (k === 5) this.phone(c, p); else if (k === 7) this.music(c, p); return; }
+    if (typeof d !== 'string') { const p = new Uint8Array(d); if (!c.on || p.length < 4 || p.length > MSG || ++c.vk > 60 || this.quiet(c)) return; const k = p[0]; if (k === 3) this.voice(c, p.subarray(1)); else if (k === 13) { const n = p[1] << 8 | p[2]; if (n > 0 && 3 + n < p.length) { this.voice(c, p.subarray(3, 3 + n)); this.voice(c, p.subarray(3 + n)); } } else if (k === 5) this.phone(c, p); else if (k === 7) this.music(c, p); return; }
     if (!d.length || d.length > MSG) return; const k = d[0];
     if (k === 'P') return this.send(c, d.slice(0, 24) + ',' + t);
     if (k === 'M') { if (t - (c.mt || 0) > 900) { c.mt = t; this.send(c, 'M' + this.dots(c)); } return; }
-    if (k === 'C') { if (!c.on || t - c.ct < 900) return; c.ct = t; const m = clean(d.slice(1), 90); if (m) { const s = 'C' + JSON.stringify([c.id, c.n, m]); for (const r of S.values()) if (r.on && r !== c) this.send(r, s); } return; }
+    if (k === 'C') { if (!c.on || t - c.ct < 900) return; c.ct = t; if (this.quiet(c, 1)) return; const m = clean(d.slice(1), 90); if (m) { const s = 'C' + JSON.stringify([c.id, c.n, m, c.i]); for (const r of S.values()) if (r.on && r !== c) this.send(r, s); } return; }
     if (k !== '{' || ++c.pk > 30) return;
     let o; try { o = JSON.parse(d); } catch (e) { return; }
     if (!o || typeof o.i !== 'string' || !nums(o.s, 20) || o.s.length < 14 || !num(o.k)) return;
@@ -59,7 +67,7 @@ export class City extends DurableObject {
       c.i = i; c.on = 1; this.I.set(i, c); this.send(c, 'I' + c.id + ',' + t + ',' + this.live() + ',' + MAX + ',' + ECO); this.send(c, 'M' + this.dots(c));
     }
     const s = o.s; c.x = s[0]; c.y = s[1]; c.z = s[2]; c.at = t; c.q++;
-    if (o.n !== undefined) { c.n = clean(o.n, 14) || 'Тоглогч'; c.col = o.c & 7; c.t0 = num(o.t) ? o.t : 1; c.st = `,"n":${JSON.stringify(c.n)},"c":${c.col},"t":${c.t0}` + (nums(o.l, 4) ? `,"l":[${o.l.join(',')}]` : ''); }
+    if (o.n !== undefined) { c.n = clean(o.n, 14) || 'Тоглогч'; if (/^систем$/i.test(c.n)) c.n = 'Тоглогч'; c.col = o.c & 7; c.t0 = num(o.t) ? o.t : 1; c.st = `,"n":${JSON.stringify(c.n)},"c":${c.col},"t":${c.t0}` + (nums(o.l, 4) ? `,"l":[${o.l.join(',')}]` : ''); }
     let a = `{"p":${c.id},"k":${o.k},"i":"${c.i}","s":[${s.join(',')}]`;
     if (nums(o.v, 24)) a += `,"v":[${o.v.join(',')}]`; if (nums(o.m, 6)) a += `,"m":[${o.m.join(',')}]`; if (o.r > 0) a += `,"r":${o.r | 0}`;
     c.a = a;
@@ -73,6 +81,53 @@ export class City extends DurableObject {
     }
     while (c.ev.length && t - c.ev[0].t > 3000) c.ev.shift();
   }
+  // дуугүй болгосон хүн: чат, дуу нь хэнд ч очихгүй
+  quiet(c, say) { const t = now(), m = Math.max(this.mu[c.i] || 0, this.mu['@' + c.ip] || 0); if (m < t) return 0; if (say) this.send(c, 'C' + JSON.stringify([0, 'Систем', 'Гомдол ирсэн тул чат, дууг чинь түр хаасан.'])); return 1; }
+
+  // ---------- гомдол: тоглогч илгээнэ, эзэн нь уншина
+  async rep(q) {
+    const H = { 'access-control-allow-origin': '*', 'cache-control': 'no-store', 'content-type': 'application/json' }, t = now(), key = q.headers.get('x-key'), ip = q.headers.get('cf-connecting-ip') || '';
+    const l = this.rl.get(ip) || [t, 0]; if (t - l[0] > 6e5) { l[0] = t; l[1] = 0; } l[1]++; this.rl.set(ip, l); if (this.rl.size > 2000) this.rl.clear(); if (l[1] > (key ? 60 : 8)) return new Response('{}', { status: 429, headers: H });
+    if (key) {
+      if (await hex(key) !== OWNER) return new Response('{}', { status: 403, headers: H });
+      if (q.method === 'POST') { let o; try { o = JSON.parse((await q.text()).slice(0, 400)); } catch (e) { return new Response('{}', { status: 400, headers: H }); } if (typeof o.mute === 'string') this.hush(o.mute.slice(0, 60), num(o.d) ? Math.min(30, Math.max(0, o.d)) : 7); if (num(o.del)) this.R = this.R.filter(r => r.t !== o.del); await this.keep(); }
+      return new Response(JSON.stringify({ r: this.R, m: this.mu, n: this.live(), q: this.Q.size, c: this.rc }), { headers: H });
+    }
+    if (q.method !== 'POST') return new Response('{}', { status: 405, headers: H });
+    let o; try { o = JSON.parse((await q.text()).slice(0, 2500)); } catch (e) { return new Response('{}', { status: 400, headers: H }); }
+    if (!o || typeof o !== 'object') return new Response('{}', { status: 400, headers: H });
+    const g = o.g === 'uy' ? 'uy' : 'ub', i = String(o.i || '').replace(/[^\w-]/g, '').slice(0, 14), r = { t, g, i, n: clean(o.n || '', 14), w: clean(o.w || '', 40), m: (Array.isArray(o.m) ? o.m : []).slice(0, 5).map(x => clean(x, 90)), b: (await hex(ip + 'ub')).slice(0, 8) };
+    this.R.unshift(r); if (this.R.length > 200) this.R.length = 200;
+    if (g === 'ub' && i && new Set(this.R.filter(x => x.g === 'ub' && x.i === i && t - x.t < DAY).map(x => x.b)).size >= 3) this.hush(i, 1, .125); // өөр өөр 3 хүн гомдвол өөрөө нэг хоног, нэг интернэттэй хүмүүс нь 3 цаг дуугүй
+    await this.keep(); return new Response('{"ok":1}', { headers: H });
+  }
+  hush(i, d, p = d) { const u = now() + d * DAY, c = this.I.get(i); if (d) this.mu[i] = u; else delete this.mu[i]; if (c && c.ip) { if (d) this.mu['@' + c.ip] = now() + p * DAY; else delete this.mu['@' + c.ip]; } for (const k in this.mu) if (this.mu[k] < now()) delete this.mu[k]; }
+  async keep() { if (this.db) try { await this.db.put({ rep: this.R, mute: this.mu }); } catch (e) { console.log('хадгалсангүй', e && e.message); } }
+
+  // ---------- өрөөний дамжуулагч: MQTT хэлний хамгийн бага хэсэг. Мэдээ нь өрөөний түлхүүрээр шифрлэгдсэн тул сервер уншиж чадахгүй
+  relay(q) {
+    const t = now(), d = new Date(t).toISOString().slice(0, 10), ip = q.headers.get('cf-connecting-ip') || ''; if (this.rd !== d) { this.rd = d; this.rc = 0; }
+    if ((q.headers.get('upgrade') || '').toLowerCase() !== 'websocket') return new Response('', { status: 426 });
+    if (!SITES.test(q.headers.get('origin') || '')) return new Response('', { status: 403 });
+    let same = 0; for (const c of [...this.Q]) if (t - c.rx > 9e4) this.rx(c); else if (c.ip === ip) same++;
+    if (this.rc > RDAY || this.Q.size >= RMAX || same >= 60) return new Response('', { status: 503 });
+    const [a, b] = Object.values(new WebSocketPair()); b.binaryType = 'arraybuffer'; b.accept(); const c = { ws: b, ip, r: '', v: 4, rx: t, tk: t, n: 0 }; this.Q.add(c);
+    b.addEventListener('message', e => { try { this.rm(c, e.data); } catch (x) { this.rx(c); } }); b.addEventListener('close', () => this.rx(c)); b.addEventListener('error', () => this.rx(c));
+    return new Response(null, { status: 101, webSocket: a, headers: { 'sec-websocket-protocol': 'mqtt' } });
+  }
+  rs(c, d) { try { c.ws.send(d); } catch (e) { this.rx(c); } }
+  rx(c) { if (this.Q.delete(c)) try { c.ws.close(1000, ''); } catch (e) {} }
+  rm(c, d) {
+    if (typeof d === 'string' || !this.Q.has(c)) return; const p = new Uint8Array(d), t = now(), z = o => p[o] << 8 | p[o + 1], s = (a, b) => String.fromCharCode(...p.subarray(a, b)), v5 = c.v === 5; c.rx = t; if (t - c.tk > 1000) { c.tk = t; c.n = 0; }
+    if (++this.rc % 2000 === 0 && this.db) this.db.put('relay', [this.rd, this.rc]); if (++c.n > 60 || p.length < 2 || p.length > MSG) return;
+    let i = 1, n = 0, k = 0, b; do { b = p[i++]; n |= (b & 127) << k; k += 7; } while (b & 128 && k < 28); if (i + n !== p.length) return this.rx(c); const y = p[0] >> 4;
+    if (y === 3) { if (!c.r) return; const f = s(i + 2, i + 2 + Math.min(80, z(i))); if (f.startsWith(c.r + '/')) for (const o of this.Q) if (o !== c && o.r === c.r && o.v === c.v) this.rs(o, p); return; }
+    if (y === 12) return this.rs(c, new Uint8Array([208, 0]));
+    if (y === 1) { c.v = p[i + 2 + z(i)]; return this.rs(c, new Uint8Array(c.v === 5 ? [32, 3, 0, 0, 0] : [32, 2, 0, 0])); }
+    if (y === 8) { const o = i + 2 + (v5 ? 1 + p[i + 2] : 0), f = s(o + 2, o + 2 + Math.min(80, z(o))), r = f.slice(0, -2); if (!/^[\w-]+\/[\w-]{4,60}\/\+$/.test(f)) return this.rx(c); let m = 0; for (const o of this.Q) if (o !== c && o.r === r) m++; if (m >= ROOM) return this.rx(c); c.r = r; return this.rs(c, new Uint8Array(v5 ? [144, 4, p[i], p[i + 1], 0, 0] : [144, 3, p[i], p[i + 1], 0])); }
+    if (y === 14) this.rx(c);
+  }
+
   ok(r, c) { return r && r !== c && r.on && now() - r.rx < 7000; }
   // утсаар ярих: зөвхөн нөгөө хүндээ, хаана ч байсан
   phone(c, p) { if (p.length > 1300 || p.length < 8) return; const r = this.S.get(p[1] << 8 | p[2]); if (this.ok(r, c)) this.send(r, from(5, c, p.subarray(3))); }

@@ -17,7 +17,7 @@ else require('./src/phone.patch.js')(P);
 
 /* ---------- modules ---------- */
 const live=new Set(['dn','Wt','ir','i0','Wc','cy']);                      // get their value later, or are changed by a module
-const files=['vehicles','perf','world-ui','gait','guns','gear','people','cars4','kits','hud','cross','share','photo','occ','fast'].map(f=>f+'.js');
+const files=['vehicles','perf','world-ui','gait','guns','gear','people','cars4','kits','hud','cross','share','photo','occ','fast','play'].map(f=>f+'.js');
 let mods='',need=new Set;for(const f of['ub-first.js',...files,'ub-last.js']){const r=port(fs.readFileSync('src/'+f,'utf8'),names,live,f);if(r.miss)bad=1;r.need.forEach(n=>need.add(n));mods+=r.code+'\n'}
 const css=fs.readFileSync('src/hud.css','utf8')+fs.readFileSync('src/ub.css','utf8');
 const alias='const '+[...need].map(n=>`${n}$=${names[n]}`).join(',')+';\n';
@@ -36,4 +36,5 @@ if(!/\/\*TABLE\*\/[^]*?\/\*END\*\//.test(html)){console.log('index.html has no t
 html=html.replace(/\/\*TABLE\*\/[^]*?\/\*END\*\//,()=>T);
 const out=process.env.OUT||'.';fs.mkdirSync(out,{recursive:true});fs.writeFileSync(path.join(out,'code.bin'),bin);fs.writeFileSync(path.join(out,'index.html'),html);
 if(out!=='.')for(const f of fs.readdirSync('.'))if(/^(d\d\.bin|s\d+\.webp|photo)$/.test(f)&&!fs.existsSync(path.join(out,f)))fs.symlinkSync(path.resolve(f),path.join(out,f));
+if(out!=='.'&&fs.existsSync('web'))fs.cpSync('web',out,{recursive:true});
 console.log('ok code',js.length,'packed',(bin.length/1048576).toFixed(2)+' MB');
