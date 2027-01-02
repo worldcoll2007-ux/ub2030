@@ -12,12 +12,13 @@ const P=(a,b,n)=>{const c=js.split(a).length-1;if(c!==1){bad=1;console.log('MATC
 const PN=(n,a,b)=>{const c=js.split(a).length-1;if(c!==n){bad=1;console.log('MATCH',c,'of',n,a.slice(0,110))}else js=js.split(a).join(b)};
 require('./patches.js')(P,PN);
 for(const [x,y] of require('./src/photo.patch.js'))P(x,y);
+{const q={W:'320.',A:'1.2',B:'3.2',C:'4.9',X:'1.6',Y:'6.',Z:'20.',H:'.62,.20,.056'};for(const [x,y] of require('./src/light.patch.js')){let t=y;for(const k in q)t=t.split('${G5'+k+'}').join(q[k]);P(x,t)}}
 if(process.env.FILM)require('./art/trailer/film.js')(P);
 else require('./src/phone.patch.js')(P);
 
 /* ---------- modules ---------- */
 const live=new Set(['dn','Wt','ir','i0','Wc','cy']);                      // get their value later, or are changed by a module
-const files=['vehicles','perf','world-ui','gait','guns','gear','people','cars4','kits','hud','cross','share','photo','occ','fast','play','full'].map(f=>f+'.js');
+const files=['vehicles','perf','world-ui','gait','guns','gear','people','cars4','kits','hud','cross','share','photo','occ','fast','light','grass','play','full'].map(f=>f+'.js');
 let mods='',need=new Set;for(const f of['ub-first.js',...files,'ub-last.js']){const r=port(fs.readFileSync('src/'+f,'utf8'),names,live,f);if(r.miss)bad=1;r.need.forEach(n=>need.add(n));mods+=r.code+'\n'}
 const css=fs.readFileSync('src/hud.css','utf8')+fs.readFileSync('src/ub.css','utf8');
 const alias='const '+[...need].map(n=>`${n}$=${names[n]}`).join(',')+';\n';

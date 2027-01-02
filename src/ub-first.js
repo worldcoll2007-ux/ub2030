@@ -7,3 +7,5 @@
  /* a taxi and a police car wear another car's body */
  sc.taxi||(sc.taxi=sc.hyb2);sc.police||(sc.police=sc.saloon);
 }
+/* гэрлийн зураг (src/light.js): хотод 320 м өргөн, 330 м өндрөөс; нар, сүүдэр нь 2030.21-д аль хэдийн тохирсон */
+UP.liW=320;UP.liH=330;UP.liC={sun:1.12,hemi:.92,low:1.35,sat:1.20,con:.09,ex:.98,glow:2.2,nh:[.040,.054,.104]};
